@@ -12,3 +12,5 @@ venv/
 # MLflow
 mlruns/
 mlflow.db
+
+dockertoken

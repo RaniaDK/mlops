@@ -1,11 +1,8 @@
 
-# Deux services : le serveur MLflow et notre API
-
 services:
-
-  # ----- Service 1 : serveur MLflow (Tracking + Registry) -----
+  # ----- Service 1 : Serveur MLflow (Tracking + Registry) -----
   mlflow:
-    # Image officielle MLflow
+    # Image officielle MLflow depuis GHCR
     image: ghcr.io/mlflow/mlflow:v3.17.1
 
     # Commande de démarrage du serveur
@@ -13,21 +10,22 @@ services:
       mlflow server --host 0.0.0.0 --port 5000
       --backend-store-uri sqlite:////mlflow/mlflow.db
       --artifacts-destination /mlflow/artifacts
+      --allowed-hosts mlflow:5000,localhost:5000
 
-    # Interface MLflow accessible sur http://localhost:5000
+    # Interface MLflow accessible sur localhost:5000
     ports:
       - "5000:5000"
 
-    # Volume persistant
+    # Sauvegarder les données MLflow
     volumes:
       - mlflow-data:/mlflow
 
-  # ----- Service 2 : notre API FastAPI -----
+  # ----- Service 2 : Notre API -----
   api:
-    # Construire l'image avec le Dockerfile courant
+    # Construire l'image depuis le Dockerfile courant
     build: .
 
-    # Port de l'API
+    # API accessible sur localhost:8000
     ports:
       - "8000:8000"
 
@@ -40,9 +38,9 @@ services:
     depends_on:
       - mlflow
 
-    # Relancer l'API en cas d'échec
+    # Redémarrer l'API en cas d'erreur
     restart: on-failure
 
-# Déclaration du volume nommé
+# Volume nommé pour conserver les données
 volumes:
   mlflow-data:
